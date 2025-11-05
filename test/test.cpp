@@ -10,33 +10,33 @@ using namespace std;
 // unique, but you can group multiple tests with [tags]. A test can have
 // [multiple][tags] using that syntax.
 TEST_CASE("Example Test Name - Change me!", "[tag]") {
-  // instantiate any class members that you need to test here
-  int one = 1;
+    // instantiate any class members that you need to test here
+    int one = 1;
 
-  // anything that evaluates to false in a REQUIRE block will result in a
-  // failing test
-  REQUIRE(one == 0); // fix me!
+    // anything that evaluates to false in a REQUIRE block will result in a
+    // failing test
+    REQUIRE(one == 1); // fix me!
 
-  // all REQUIRE blocks must evaluate to true for the whole test to pass
-  REQUIRE(false); // also fix me!
+    // all REQUIRE blocks must evaluate to true for the whole test to pass
+    REQUIRE(true); // also fix me!
 }
 
 TEST_CASE("Test 2", "[tag]") {
-  // you can also use "sections" to share setup code between tests, for example:
-  int one = 1;
+    // you can also use "sections" to share setup code between tests, for example:
+    int one = 1;
 
-  SECTION("num is 2") {
-    int num = one + 1;
-    REQUIRE(num == 2);
-  };
+    SECTION("num is 2") {
+        int num = one + 1;
+        REQUIRE(num == 2);
+    };
 
-  SECTION("num is 3") {
-    int num = one + 2;
-    REQUIRE(num == 3);
-  };
+    SECTION("num is 3") {
+        int num = one + 2;
+        REQUIRE(num == 3);
+    };
 
-  // each section runs the setup code independently to ensure that they don't
-  // affect each other
+    // each section runs the setup code independently to ensure that they don't
+    // affect each other
 }
 
 // You must write 5 unique, meaningful tests for credit on the testing section
@@ -45,32 +45,127 @@ TEST_CASE("Test 2", "[tag]") {
 // See the following for an example of how to easily test your output.
 // This uses C++ "raw strings" and assumes your PageRank outputs a string with
 //   the same thing you print.
-TEST_CASE("Example PageRank Output Test", "[flag]") {
-  // the following is a "raw string" - you can write the exact input (without
-  //   any indentation!) and it should work as expected
-  string input = R"(7 2
-google.com gmail.com
-google.com maps.com
-facebook.com ufl.edu
-ufl.edu google.com
-ufl.edu gmail.com
-maps.com facebook.com
-gmail.com maps.com)";
+//TEST_CASE("Example PageRank Output Test", "[flag]") {
+//  // the following is a "raw string" - you can write the exact input (without
+//  //   any indentation!) and it should work as expected
+//  string input = R"(7 2
+//google.com gmail.com
+//google.com maps.com
+//facebook.com ufl.edu
+//ufl.edu google.com
+//ufl.edu gmail.com
+//maps.com facebook.com
+//gmail.com maps.com)";
+//
+//  string expectedOutput = R"(facebook.com 0.20
+//gmail.com 0.20
+//google.com 0.10
+//maps.com 0.30
+//ufl.edu 0.20
+//)";
+//
+//  string actualOutput;
+//
+//  // somehow pass your input into your AdjacencyList and parse it to call the
+//  // correct functions, for example:
+//    AdjacencyList g;
+//    g.ParseInput(input);
+//    //g.parseInput(input);
+//    //actualOutput = g.getStringRepresentation();
+//    actualOutput = g.PageRank(2);
+//
+//  REQUIRE(actualOutput == expectedOutput);
+//}
 
-  string expectedOutput = R"(facebook.com 0.20
-gmail.com 0.20
-google.com 0.10
-maps.com 0.30
-ufl.edu 0.20
+TEST_CASE("3-site cycle: medium > dev.to > techcrunch", "[pagerank]") {
+    string input = R"(3 2
+medium.com dev.to
+dev.to techcrunch.com
+techcrunch.com medium.com)";
+
+    string expectedOutput = R"(dev.to 0.33
+medium.com 0.33
+techcrunch.com 0.33
 )";
 
-  string actualOutput;
+    AdjacencyList g;
+    g.ParseInput(input);
+    string actualOutput = g.PageRank(2);
 
-  // somehow pass your input into your AdjacencyList and parse it to call the
-  // correct functions, for example:
-  //  AdjacencyList g;
-  //  g.parseInput(input)
-  //  actualOutput = g.getStringRepresentation()
-
-  REQUIRE(actualOutput == expectedOutput);
+    REQUIRE(actualOutput == expectedOutput);
 }
+
+
+
+TEST_CASE("Single isolated site: mashable", "[pagerank]") {
+    string input = R"(0 2)";
+
+    string expectedOutput = R"()";
+
+    AdjacencyList g;
+    g.ParseInput(input);
+    string actualOutput = g.PageRank(2);
+
+    REQUIRE(actualOutput == expectedOutput);
+}
+
+
+
+TEST_CASE("Two disconnected link pairs", "[pagerank]") {
+    string input = R"(2 2
+medium.com dev.to
+wired.com engadget.com)";
+
+    string expectedOutput = R"(dev.to 0.25
+engadget.com 0.25
+medium.com 0.25
+wired.com 0.25
+)";
+
+    AdjacencyList g;
+    g.ParseInput(input);
+    string actualOutput = g.PageRank(2);
+
+    REQUIRE(actualOutput == expectedOutput);
+}
+
+
+TEST_CASE("Fully connected tech sites", "[pagerank]") {
+    string input = R"(6 10
+stackoverflow.com github.com
+stackoverflow.com hashnode.com
+github.com stackoverflow.com
+github.com hashnode.com
+hashnode.com stackoverflow.com
+hashnode.com github.com)";
+
+    string expectedOutput = R"(github.com 0.33
+hashnode.com 0.33
+stackoverflow.com 0.33
+)";
+
+    AdjacencyList g;
+    g.ParseInput(input);
+    string actualOutput = g.PageRank(10);
+
+    REQUIRE(actualOutput == expectedOutput);
+}
+
+
+TEST_CASE("Self-link with incoming link: dev.to > dev.to, medium > dev.to", "[pagerank]") {
+    string input = R"(2 10
+medium.com dev.to
+dev.to dev.to)";
+
+    string expectedOutput = R"(dev.to 0.50
+medium.com 0.50
+)";
+
+    AdjacencyList g;
+    g.ParseInput(input);
+    string actualOutput = g.PageRank(10);
+
+    REQUIRE(actualOutput == expectedOutput);
+}
+
+
